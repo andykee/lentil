@@ -203,7 +203,8 @@ def pixel(img, oversample=1):
 
     See Also
     --------
-    lentil.detector.pixelate : Apply pixel MTF effect before rescaling to native sampling
+    lentil.detector.pixelate : Apply pixel MTF effect before rescaling to
+    native sampling
 
     References
     ----------
@@ -222,24 +223,28 @@ def pixel(img, oversample=1):
     return np.abs(np.fft.ifft2(np.fft.fft2(img)*kernel))
 
 
-def pixelate(img, oversample):
-    """Convolve an image with the pixel MTF and rescale the result to native sampling
+def pixelate(img, oversample, offset=0, indexing='xy'):
+    """Convolve an image with the pixel MTF and rescale the result to native
+    sampling
 
     Parameters
     ----------
     img : array_like
         Input image
     oversample : int
-        Number of times ``img`` is oversampled
+        Number of times ``img`` is oversampled. Must be >= 2.
+    offset : int or tuple of ints, optional
+        Position of the sample within each oversampled pixel. The sampled
+        positions that are reachable are quantized to ``1/oversample``. Default
+        is 0. If two values are provided, their ordering is interpreted
+        according to ``indexing``.
+    indexing : {'xy' or 'ij'}, optional
+        Cartesian ('xy', default) or matrix ('ij') indexing of ``offset``.
 
     Returns
     -------
     img : ndarray
         Rescaled image with pixel MTF applied
-
-    Notes
-    -----
-    ``pixelate`` should only be used if ``oversample`` > 2
 
     See Also
     --------
@@ -248,7 +253,7 @@ def pixelate(img, oversample):
     """
 
     img = lentil.detector.pixel(img, oversample)
-    return lentil.rescale(img, 1/oversample, order=3, mode='nearest', unitary=True)
+    return lentil.sample(img, oversample, offset=offset, indexing=indexing)
 
 
 def adc(img, gain, saturation_capacity=None, warn_saturate=False, dtype=None):
